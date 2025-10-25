@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profiles Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-blue: #2563eb;
+            --primary-blue-dark: #1e40af;
+            --success-green: #10b981;
+            --danger-red: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+            --gray-900: #111827;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-900);
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .page-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .page-title i {
+            color: var(--primary-blue);
+        }
+
+        .page-description {
+            color: var(--gray-600);
+            font-size: 1rem;
+        }
+
+        .btn-add-user {
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-add-user:hover {
+            background-color: var(--primary-blue-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 1.75rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            transition: all 0.2s;
+        }
+
+        .metric-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .metric-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            flex-shrink: 0;
+        }
+
+        .metric-card.total .metric-icon {
+            background: #dbeafe;
+            color: var(--primary-blue);
+        }
+
+        .metric-card.active .metric-icon {
+            background: #d1fae5;
+            color: var(--success-green);
+        }
+
+        .metric-card.inactive .metric-icon {
+            background: #fee2e2;
+            color: var(--danger-red);
+        }
+
+        .metric-content h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--gray-900);
+            line-height: 1;
+        }
+
+        .controls-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .filters-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-container {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-600);
+            font-size: 1.1rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.75rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .filter-dropdown {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            min-width: 160px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-dropdown:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .users-table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table thead {
+            background: var(--gray-100);
+        }
+
+        .data-table thead th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid var(--gray-200);
+            transition: background-color 0.15s;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: var(--gray-50);
+        }
+
+        .data-table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            color: var(--gray-900);
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+        }
+
+        .user-initials {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .user-info-text {
+            flex: 1;
+        }
+
+        .user-full-name {
+            font-weight: 600;
+            color: var(--gray-900);
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-email-text {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+
+        .role-tag {
+            display: inline-block;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .role-admin {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .role-manager {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .role-user {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .status-tag {
+            display: inline-block;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .actions-group {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+        }
+
+        .action-button {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+            background: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .action-button.edit-btn {
+            color: var(--primary-blue);
+        }
+
+        .action-button.edit-btn:hover {
+            background: #dbeafe;
+            border-color: var(--primary-blue);
+        }
+
+        .action-button.delete-btn {
+            color: var(--danger-red);
+        }
+
+        .action-button.delete-btn:hover {
+            background: #fee2e2;
+            border-color: var(--danger-red);
+        }
+
+        .loader-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 5rem 2rem;
+        }
+
+        .loader-spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--gray-200);
+            border-top-color: var(--primary-blue);
+            border-radius: 50%;
+            animation: rotate 0.8s linear infinite;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .no-data-container {
+            text-align: center;
+            padding: 5rem 2rem;
+        }
+
+        .no-data-container i {
+            font-size: 4.5rem;
+            color: var(--gray-200);
+            margin-bottom: 1.5rem;
+        }
+
+        .no-data-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-600);
+            margin-bottom: 0.5rem;
+        }
+
+        .no-data-text {
+            color: var(--gray-600);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-content {
+            border: none;
+            border-radius: 12px;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--gray-200);
+            padding: 1.5rem 2rem;
+        }
+
+        .modal-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-control, .form-select {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .filters-container {
+                flex-direction: column;
+            }
+
+            .search-container,
+            .filter-dropdown {
+                width: 100%;
+            }
+
+            .data-table {
+                font-size: 0.875rem;
+            }
+
+            .data-table thead th,
+            .data-table tbody td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h1 class="page-title">
+                        <i class="bi bi-person-badge"></i>
+                        User Profiles Dashboard
+                    </h1>
+                    <p class="page-description">Centralized user management and monitoring system</p>
+                </div>
+                <button class="btn-add-user" data-bs-toggle="modal" data-bs-target="#userModal" onclick="openAddModal()">
+                    <i class="bi bi-plus-circle-fill"></i>
+                    Add New User
+                </button>
+            </div>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card total">
+                <div class="metric-icon">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Total Users</h3>
+                    <div class="metric-value" id="totalUsersCount">0</div>
+                </div>
+            </div>
+            <div class="metric-card active">
+                <div class="metric-icon">
+                    <i class="bi bi-person-check-fill"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Active Users</h3>
+                    <div class="metric-value" id="activeUsersCount">0</div>
+                </div>
+            </div>
+            <div class="metric-card inactive">
+                <div class="metric-icon">
+                    <i class="bi bi-person-x-fill"></i>
+                </div>
+                <div class="metric-content">
+                    <h3>Inactive Users</h3>
+                    <div class="metric-value" id="inactiveUsersCount">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-section">
+            <div class="filters-container">
+                <div class="search-container">
+                    <i class="bi bi-search search-icon"></i>
+                    <input type="text" class="search-input" id="searchField" placeholder="Search users by name or email...">
+                </div>
+                <select class="filter-dropdown" id="statusFilterDropdown">
+                    <option value="">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+                <select class="filter-dropdown" id="roleFilterDropdown">
+                    <option value="">All Roles</option>
+                    <option value="Admin">Admin</option>
+                    <option value="User">User</option>
+                    <option value="Manager">Manager</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="users-table-container">
+            <div id="loadingSection" class="loader-container">
+                <div class="loader-spinner"></div>
+            </div>
+
+            <div id="emptySection" class="no-data-container d-none">
+                <i class="bi bi-folder2-open"></i>
+                <h3 class="no-data-title">No Users Available</h3>
+                <p class="no-data-text">Add your first user to get started with the system</p>
+                <button class="btn-add-user" data-bs-toggle="modal" data-bs-target="#userModal" onclick="openAddModal()">
+                    <i class="bi bi-plus-circle-fill"></i>
+                    Add First User
+                </button>
+            </div>
+
+            <div id="tableSection" class="d-none">
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined Date</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableData"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Add New User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="userFormData">
+                        <input type="hidden" id="userIdField">
+                        <div class="form-group">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="nameField" required placeholder="Enter full name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address *</label>
+                            <input type="email" class="form-control" id="emailField" required placeholder="user@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Role *</label>
+                            <select class="form-select" id="roleField" required>
+                                <option value="">Choose role</option>
+                                <option value="Admin">Admin</option>
+                                <option value="User">User</option>
+                                <option value="Manager">Manager</option>
+                            </select>
+                        </div>
+                        <div class="form-group mb-0">
+                            <label class="form-label">Status *</label>
+                            <select class="form-select" id="statusField" required>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveUserData()">
+                        <i class="bi bi-check-circle-fill me-2"></i>Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to permanently delete this user? This action cannot be undone.</p>
+                    <input type="hidden" id="deleteUserIdField">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="confirmDeleteUser()">
+                        <i class="bi bi-trash-fill me-2"></i>Delete User
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let usersData = [];
+        let editingUserId = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            loadInitialData();
+            attachEventListeners();
+            simulateDataLoading();
+        }
+
+        function loadInitialData() {
+            if (usersData.length === 0) {
+                usersData = [
+                    {
+                        id: 1,
+                        name: 'Alex Thompson',
+                        email: 'alex.thompson@company.com',
+                        role: 'Admin',
+                        status: 'Active',
+                        joinedDate: '2024-01-10'
+                    },
+                    {
+                        id: 2,
+                        name: 'Maria Garcia',
+                        email: 'maria.garcia@company.com',
+                        role: 'Manager',
+                        status: 'Active',
+                        joinedDate: '2024-02-15'
+                    },
+                    {
+                        id: 3,
+                        name: 'James Wilson',
+                        email: 'james.wilson@company.com',
+                        role: 'User',
+                        status: 'Active',
+                        joinedDate: '2024-03-20'
+                    },
+                    {
+                        id: 4,
+                        name: 'Lisa Anderson',
+                        email: 'lisa.anderson@company.com',
+                        role: 'User',
+                        status: 'Inactive',
+                        joinedDate: '2024-04-05'
+                    },
+                    {
+                        id: 5,
+                        name: 'Robert Taylor',
+                        email: 'robert.taylor@company.com',
+                        role: 'Manager',
+                        status: 'Active',
+                        joinedDate: '2024-05-12'
+                    }
+                ];
+            }
+        }
+
+        function attachEventListeners() {
+            document.getElementById('searchField').addEventListener('input', applyFilters);
+            document.getElementById('statusFilterDropdown').addEventListener('change', applyFilters);
+            document.getElementById('roleFilterDropdown').addEventListener('change', applyFilters);
+        }
+
+        function simulateDataLoading() {
+            setTimeout(() => {
+                document.getElementById('loadingSection').style.display = 'none';
+                displayUsers();
+            }, 900);
+        }
+
+        function displayUsers(filteredData = null) {
+            const dataToDisplay = filteredData !== null ? filteredData : usersData;
+            const tableBody = document.getElementById('usersTableData');
+            const emptyView = document.getElementById('emptySection');
+            const tableView = document.getElementById('tableSection');
+
+            if (dataToDisplay.length === 0) {
+                emptyView.classList.remove('d-none');
+                tableView.classList.add('d-none');
+            } else {
+                emptyView.classList.add('d-none');
+                tableView.classList.remove('d-none');
+
+                tableBody.innerHTML = dataToDisplay.map(user => `
+                    <tr>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-initials">${extractInitials(user.name)}</div>
+                                <div class="user-info-text">
+                                    <div class="user-full-name">${user.name}</div>
+                                    <div class="user-email-text">${user.email}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="role-tag role-${user.role.toLowerCase()}">${user.role}</span>
+                        </td>
+                        <td>
+                            <span class="status-tag status-${user.status.toLowerCase()}">${user.status}</span>
+                        </td>
+                        <td>${formatUserDate(user.joinedDate)}</td>
+                        <td>
+                            <div class="actions-group">
+                                <button class="action-button edit-btn" onclick="editUserData(${user.id})" title="Edit User">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </button>
+                                <button class="action-button delete-btn" onclick="deleteUserData(${user.id})" title="Delete User">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            refreshMetrics();
+        }
+
+        function extractInitials(fullName) {
+            return fullName.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+        }
+
+        function formatUserDate(dateStr) {
+            const opts = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateStr).toLocaleDateString('en-US', opts);
+        }
+
+        function refreshMetrics() {
+            const total = usersData.length;
+            const active = usersData.filter(u => u.status === 'Active').length;
+            const inactive = usersData.filter(u => u.status === 'Inactive').length;
+
+            document.getElementById('totalUsersCount').textContent = total;
+            document.getElementById('activeUsersCount').textContent = active;
+            document.getElementById('inactiveUsersCount').textContent = inactive;
+        }
+
+        function applyFilters() {
+            const searchQuery = document.getElementById('searchField').value.toLowerCase();
+            const statusValue = document.getElementById('statusFilterDropdown').value;
+            const roleValue = document.getElementById('roleFilterDropdown').value;
+
+            const filtered = usersData.filter(user => {
+                const matchesSearch = user.name.toLowerCase().includes(searchQuery) || 
+                                     user.email.toLowerCase().includes(searchQuery);
+                const matchesStatus = !statusValue || user.status === statusValue;
+                const matchesRole = !roleValue || user.role === roleValue;
+
+                return matchesSearch && matchesStatus && matchesRole;
+            });
+
+            displayUsers(filtered);
+        }
+
+        function openAddModal() {
+            editingUserId = null;
+            document.getElementById('modalTitle').textContent = 'Add New User';
+            document.getElementById('userFormData').reset();
+            document.getElementById('userIdField').value = '';
+        }
+
+        function editUserData(userId) {
+            const user = usersData.find(u => u.id === userId);
+            if (!user) return;
+
+            editingUserId = userId;
+            document.getElementById('modalTitle').textContent = 'Edit User';
+            document.getElementById('userIdField').value = user.id;
+            document.getElementById('nameField').value = user.name;
+            document.getElementById('emailField').value = user.email;
+            document.getElementById('roleField').value = user.role;
+            document.getElementById('statusField').value = user.status;
+
+            const modalInstance = new bootstrap.Modal(document.getElementById('userModal'));
+            modalInstance.show();
+        }
+
+        function saveUserData() {
+            const form = document.getElementById('userFormData');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const userName = document.getElementById('nameField').value.trim();
+            const userEmail = document.getElementById('emailField').value.trim();
+            const userRole = document.getElementById('roleField').value;
+            const userStatus = document.getElementById('statusField').value;
+
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(userEmail)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+
+            if (editingUserId) {
+                const index = usersData.findIndex(u => u.id === editingUserId);
+                if (index !== -1) {
+                    usersData[index] = {
+                        ...usersData[index],
+                        name: userName,
+                        email: userEmail,
+                        role: userRole,
+                        status: userStatus
+                    };
+                }
+            } else {
+                const newUserEntry = {
+                    id: Date.now(),
+                    name: userName,
+                    email: userEmail,
+                    role: userRole,
+                    status: userStatus,
+                    joinedDate: new Date().toISOString().split('T')[0]
+                };
+                usersData.push(newUserEntry);
+            }
+
+            displayUsers();
+            const modalInstance = bootstrap.Modal.getInstance(document.getElementById('userModal'));
+            modalInstance.hide();
+            form.reset();
+        }
+
+        function deleteUserData(userId) {
+            document.getElementById('deleteUserIdField').value = userId;
+            const modalInstance = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modalInstance.show();
+        }
+
+        function confirmDeleteUser() {
+            const userId = parseInt(document.getElementById('deleteUserIdField').value);
+            usersData = usersData.filter(u => u.id !== userId);
+            displayUsers();
+
+            const modalInstance = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+            modalInstance.hide();
+        }
+    </script>
+</body>
+</html>
